@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shooting Hearts — Deluxe Romantic Edition</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(120deg, #ff91c1, #ffb3e6, #ffd6f5);
+        background-size: 300% 300%;
+        animation: bgMove 10s ease infinite;
+        font-family: "Poppins", sans-serif;
+    }
+
+    @keyframes bgMove {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .game-container {
+        width: 90%;
+        max-width: 420px;
+        height: 600px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 25px;
+        padding: 20px;
+        box-shadow: 0 0 25px rgba(255, 0, 100, 0.4);
+        backdrop-filter: blur(8px);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.15);
+    }
+
+    h2 {
+        text-align: center;
+        color: #fff;
+        font-weight: 600;
+        font-size: 22px;
+        text-shadow: 0 0 10px #ff98d9;
+        margin-bottom: 12px;
+    }
+
+    .heart {
+        position: absolute;
+        width: 40px;
+        height: 35px; /* proporção perfeita */
+        background-color: var(--heart-color, #ff2f89);
+        transform: rotate(-45deg);
+        animation: fall linear forwards;
+        filter: drop-shadow(0 0 8px rgba(255, 0, 100, 0.6));
+        cursor: pointer;
+    }
+
+    .heart::before,
+    .heart::after {
+        content: "";
+        position: absolute;
+        width: 40px;
+        height: 35px;
+        background-color: inherit;
+        border-radius: 50%;
+    }
+
+    .heart::before { top: -18px; left: 0; }
+    .heart::after { left: 18px; top: 0; }
+
+    @keyframes fall {
+        from { transform: translateY(-100px) rotate(-45deg); }
+        to { transform: translateY(700px) rotate(-45deg); }
+    }
+
+    .particle {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: pink;
+        opacity: 0;
+        border-radius: 50%;
+        animation: pop 0.6s ease forwards;
+        pointer-events: none;
+    }
+
+    @keyframes pop {
+        0% { opacity: 1; transform: scale(1); }
+        100% { opacity: 0; transform: scale(2); }
+    }
+
+    #restart {
+        margin-top: 12px;
+        padding: 12px 22px;
+        border-radius: 18px;
+        border: none;
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+    }
+</style>
+</head>
+<body>
+
+<h2>"Cada coração que cai é um pouquinho do carinho que sinto por você."</h2>
+
+<div class="game-container" id="game"></div>
+<button id="restart">Reiniciar</button>
+
+<script>
+let secretMode = false; // 🔥 controle do modo secreto
+
+const game = document.getElementById("game");
+
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+
+    // 🔥 garante formato consistente SEM distorção
+    heart.style.width = "40px";
+    heart.style.height = "35px";
+
+    // 🔥 garante que os corações caiam apenas do topo
+    heart.style.left = Math.random() * (game.clientWidth - 40) + "px";
+    heart.style.top = "-80px";
+
+    // 🔥 controla a cor no modo secreto
+    if (secretMode) {
+        heart.style.setProperty("--heart-color", "#FFD700"); // dourado
+    } else {
+        heart.style.setProperty("--heart-color", "#ff2f89");
+    }
+
+    // velocidade aleatória
+    let duration = 3 + Math.random() * 3;
+    heart.style.animationDuration = duration + "s";
+
+    heart.addEventListener("click", () => {
+        createParticles(heart.offsetLeft, heart.offsetTop);
+        heart.remove();
+    });
+
+    game.appendChild(heart);
+
+    setTimeout(() => heart.remove(), duration * 1000);
+}
+
+function createParticles(x, y) {
+    for (let i = 0; i < 6; i++) {
+        const p = document.createElement("div");
+        p.classList.add("particle");
+        p.style.left = x + (Math.random() * 30 - 15) + "px";
+        p.style.top = y + (Math.random() * 30 - 15) + "px";
+        game.appendChild(p);
+        setTimeout(() => p.remove(), 600);
+    }
+}
+
+// cria corações continuamente
+let interval = setInterval(createHeart, 400);
+
+document.getElementById("restart").onclick = () => {
+    game.innerHTML = "";
+    clearInterval(interval);
+    interval = setInterval(createHeart, 400);
+};
+
+// 🔥 exemplo de como ativar o modo secreto:
+// secretMode = true;
+// secretMode = false;
+</script>
+</body>
+</html>
